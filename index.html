@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Candy Deals">
+<meta name="theme-color" content="#1a1a1a">
+<title>Candy Deals 🍫</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f0f;
+    --bg2: #1a1a1a;
+    --bg3: #242424;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #f0f0f0;
+    --text2: #888;
+    --text3: #555;
+    --accent: #f5c842;
+    --accent2: #e8a020;
+    --green: #4ade80;
+    --purple: #a78bfa;
+    --red: #f87171;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overscroll-behavior: none;
+  }
+
+  /* SAFE AREA */
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: -webkit-fill-available;
+    padding-top: env(safe-area-inset-top);
+  }
+
+  /* HEADER */
+  .header {
+    padding: 16px 20px 12px;
+    background: var(--bg);
+    border-bottom: 0.5px solid var(--border);
+    flex-shrink: 0;
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .app-title {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+    color: var(--text);
+  }
+  .app-title span { color: var(--accent); }
+  .last-update {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text3);
+  }
+
+  /* COUNTRY TABS */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .tab {
+    flex: 1;
+    padding: 7px 0;
+    border-radius: 20px;
+    border: 0.5px solid var(--border);
+    background: transparent;
+    color: var(--text2);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .tab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #1a1a1a;
+    font-weight: 600;
+  }
+
+  /* STORE CHIPS */
+  .store-chips {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    padding-bottom: 2px;
+  }
+  .store-chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex-shrink: 0;
+    padding: 5px 11px;
+    border-radius: 20px;
+    border: 0.5px solid var(--border);
+    background: transparent;
+    color: var(--text2);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+  .chip.active {
+    background: var(--bg3);
+    border-color: var(--border2);
+    color: var(--text);
+  }
+  .chip-dot { width: 7px; height: 7px; border-radius: 50%; }
+
+  /* FILTER BAR */
+  .filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 20px;
+    background: var(--bg);
+    border-bottom: 0.5px solid var(--border);
+    flex-shrink: 0;
+  }
+  .filter-label {
+    font-size: 12px;
+    color: var(--text2);
+    white-space: nowrap;
+  }
+  .filter-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--accent);
+    min-width: 32px;
+  }
+  input[type=range] {
+    flex: 1;
+    -webkit-appearance: none;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--bg3);
+    outline: none;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+    border: 2px solid var(--bg);
+  }
+  .sort-btn {
+    padding: 5px 10px;
+    border-radius: var(--radius-sm);
+    border: 0.5px solid var(--border);
+    background: var(--bg3);
+    color: var(--text2);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  /* STATS BAR */
+  .stats-bar {
+    display: flex;
+    gap: 0;
+    border-bottom: 0.5px solid var(--border);
+    flex-shrink: 0;
+  }
+  .stat-item {
+    flex: 1;
+    padding: 10px 0;
+    text-align: center;
+    border-right: 0.5px solid var(--border);
+  }
+  .stat-item:last-child { border-right: none; }
+  .stat-n {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1;
+    margin-bottom: 2px;
+  }
+  .stat-l {
+    font-size: 10px;
+    color: var(--text3);
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* SCROLL AREA */
+  .scroll-area {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding: 12px 16px;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom) + 80px);
+  }
+
+  /* DEAL CARDS */
+  .deal-card {
+    background: var(--bg2);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    position: relative;
+    overflow: hidden;
+    animation: cardIn 0.3s ease both;
+  }
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .deal-card:active { background: var(--bg3); }
+  .deal-left { flex: 1; min-width: 0; }
+  .deal-store {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 5px;
+  }
+  .deal-store-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .deal-store-name { font-size: 11px; color: var(--text2); font-weight: 500; }
+  .deal-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 3px;
+    line-height: 1.25;
+  }
+  .deal-cat { font-size: 11px; color: var(--text3); margin-bottom: 8px; }
+  .deal-prices { display: flex; align-items: baseline; gap: 7px; }
+  .deal-old { font-size: 12px; color: var(--text3); text-decoration: line-through; }
+  .deal-new { font-size: 19px; font-weight: 600; color: var(--text); letter-spacing: -0.3px; }
+  .deal-cur { font-size: 12px; color: var(--text2); }
+  .deal-valid { font-size: 10px; color: var(--text3); margin-top: 7px; font-family: 'DM Mono', monospace; }
+
+  .deal-right { flex-shrink: 0; text-align: right; }
+  .deal-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 48px;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: -0.5px;
+  }
+  .badge-normal { background: rgba(255,255,255,0.06); color: var(--text2); }
+  .badge-high { background: rgba(74,222,128,0.12); color: var(--green); }
+  .badge-mega { background: rgba(167,139,250,0.15); color: var(--purple); }
+
+  /* FETCH BUTTON */
+  .fab {
+    position: fixed;
+    bottom: calc(24px + env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 14px 32px;
+    background: var(--accent);
+    color: #1a1a1a;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 4px 24px rgba(245,200,66,0.35);
+    white-space: nowrap;
+    transition: all 0.2s;
+    z-index: 100;
+  }
+  .fab:active { transform: translateX(-50%) scale(0.96); }
+  .fab:disabled { opacity: 0.6; }
+  .fab-icon { font-size: 16px; }
+
+  /* LOADING */
+  .progress {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: transparent;
+    z-index: 999;
+    display: none;
+  }
+  .progress.active { display: block; }
+  .progress-bar {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 0 2px 2px 0;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  /* EMPTY */
+  .empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 24px;
+    text-align: center;
+  }
+  .empty-icon { font-size: 48px; margin-bottom: 16px; }
+  .empty-title { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+  .empty-sub { font-size: 13px; color: var(--text2); line-height: 1.5; }
+
+  /* ERROR */
+  .error-toast {
+    position: fixed;
+    bottom: calc(90px + env(safe-area-inset-bottom));
+    left: 16px; right: 16px;
+    background: var(--bg3);
+    border: 0.5px solid rgba(248,113,113,0.3);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--red);
+    display: none;
+    z-index: 200;
+  }
+
+  /* LINK */
+  .deal-link {
+    font-size: 11px;
+    color: var(--accent2);
+    text-decoration: none;
+    margin-top: 6px;
+    display: inline-block;
+  }
+
+  /* SORT CYCLE */
+  .sort-cycle {
+    background: var(--bg3);
+    border: 0.5px solid var(--border);
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 11px;
+    color: var(--text2);
+    font-family: 'DM Mono', monospace;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"><div class="progress-bar" id="progressBar"></div></div>
+<div class="error-toast" id="errorToast"></div>
+
+<div class="app">
+  <div class="header">
+    <div class="header-top">
+      <div class="app-title">Candy <span>Deals</span></div>
+      <div class="last-update" id="lastUpdate">nikdy nenačteno</div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" onclick="setCountry('both')">🌍 Vše</button>
+      <button class="tab" onclick="setCountry('de')">🇩🇪 Německo</button>
+      <button class="tab" onclick="setCountry('pl')">🇵🇱 Polsko</button>
+    </div>
+    <div class="store-chips" id="storeChips"></div>
+  </div>
+
+  <div class="filter-bar">
+    <span class="filter-label">Min. sleva</span>
+    <input type="range" min="40" max="80" step="5" value="40" id="minDisc" oninput="setMin(this.value)">
+    <span class="filter-val" id="minDiscVal">40%</span>
+    <button class="sort-cycle" id="sortBtn" onclick="cycleSort()">↓ sleva</button>
+  </div>
+
+  <div class="stats-bar" id="statsBar" style="display:none;">
+    <div class="stat-item"><div class="stat-n" id="sTotal">0</div><div class="stat-l">akcí</div></div>
+    <div class="stat-item"><div class="stat-n" id="sAvg">0%</div><div class="stat-l">průměr</div></div>
+    <div class="stat-item"><div class="stat-n" id="sMax">0%</div><div class="stat-l">max. sleva</div></div>
+    <div class="stat-item"><div class="stat-n" id="sStores">0</div><div class="stat-l">obchodů</div></div>
+  </div>
+
+  <div class="scroll-area" id="scrollArea">
+    <div class="empty" id="emptyState">
+      <div class="empty-icon">🍫</div>
+      <div class="empty-title">Žádné akce zatím</div>
+      <div class="empty-sub">Klepni na tlačítko dole<br>a načti dnešní slevy na sladkosti</div>
+    </div>
+    <div id="dealsList"></div>
+  </div>
+</div>
+
+<button class="fab" id="fab" onclick="fetchDeals()">
+  <span class="fab-icon">✦</span> Načíst akce
+</button>
+
+<script>
+const STORES = {
+  de: [
+    { id:'lidl_de',    name:'Lidl DE',     color:'#E7A000', url:'https://www.lidl.de/aktionsangebote' },
+    { id:'aldi_de',    name:'Aldi DE',      color:'#0057A8', url:'https://www.aldi-sued.de/de/angebote.html' },
+    { id:'kaufland_de',name:'Kaufland DE',  color:'#E30613', url:'https://www.kaufland.de/angebote/' },
+    { id:'rewe_de',    name:'Rewe DE',      color:'#CC0000', url:'https://www.rewe.de/angebote/' },
+    { id:'penny_de',   name:'Penny DE',     color:'#FFD700', url:'https://www.penny.de/angebote' },
+  ],
+  pl: [
+    { id:'lidl_pl',    name:'Lidl PL',      color:'#E7A000', url:'https://www.lidl.pl/oferty' },
+    { id:'biedronka',  name:'Biedronka',    color:'#E30613', url:'https://www.biedronka.pl/pl/promocje' },
+    { id:'kaufland_pl',name:'Kaufland PL',  color:'#c0392b', url:'https://www.kaufland.pl/oferty/' },
+    { id:'aldi_pl',    name:'Aldi PL',      color:'#0057A8', url:'https://www.aldi.pl/oferty.html' },
+    { id:'netto_pl',   name:'Netto PL',     color:'#FFCC00', url:'https://www.netto.pl/promocje' },
+  ]
+};
+
+let allDeals = [];
+let country = 'both';
+let activeStores = new Set([...STORES.de, ...STORES.pl].map(s=>s.id));
+let minDisc = 40;
+let sortMode = 0;
+const sortLabels = ['↓ sleva','↑ cena','A–Z'];
+
+function allStoreList() {
+  if(country==='both') return [...STORES.de,...STORES.pl];
+  return STORES[country];
+}
+function getStore(id) { return [...STORES.de,...STORES.pl].find(s=>s.id===id); }
+function getCur(id) { return ['lidl_de','aldi_de','kaufland_de','rewe_de','penny_de'].includes(id)?'€':'zł'; }
+function getBadge(d) {
+  if(d>=70) return 'badge-mega';
+  if(d>=55) return 'badge-high';
+  return 'badge-normal';
+}
+
+function setCountry(c) {
+  country = c;
+  document.querySelectorAll('.tab').forEach((el,i)=>el.classList.toggle('active',['both','de','pl'][i]===c));
+  activeStores = new Set(allStoreList().map(s=>s.id));
+  renderChips();
+  render();
+}
+
+function renderChips() {
+  document.getElementById('storeChips').innerHTML = allStoreList().map(s=>`
+    <button class="chip ${activeStores.has(s.id)?'active':''}" onclick="toggleStore('${s.id}')">
+      <span class="chip-dot" style="background:${s.color}"></span>${s.name}
+    </button>
+  `).join('');
+}
+
+function toggleStore(id) {
+  activeStores.has(id) ? activeStores.delete(id) : activeStores.add(id);
+  renderChips();
+  render();
+}
+
+function setMin(v) {
+  minDisc = parseInt(v);
+  document.getElementById('minDiscVal').textContent = v+'%';
+  render();
+}
+
+function cycleSort() {
+  sortMode = (sortMode+1)%3;
+  document.getElementById('sortBtn').textContent = sortLabels[sortMode];
+  render();
+}
+
+function render() {
+  let deals = allDeals.filter(d=>activeStores.has(d.storeId)&&d.discount>=minDisc);
+  if(sortMode===0) deals.sort((a,b)=>b.discount-a.discount);
+  else if(sortMode===1) deals.sort((a,b)=>a.priceNew-b.priceNew);
+  else deals.sort((a,b)=>a.storeName.localeCompare(b.storeName));
+
+  const list = document.getElementById('dealsList');
+  const empty = document.getElementById('emptyState');
+  const stats = document.getElementById('statsBar');
+
+  if(allDeals.length===0) {
+    empty.style.display='flex'; list.innerHTML=''; stats.style.display='none'; return;
+  }
+  empty.style.display='none';
+  stats.style.display='flex';
+
+  if(deals.length===0) {
+    list.innerHTML=`<div style="text-align:center;padding:40px 24px;color:#555;font-size:14px;">Žádné akce pro vybraný filtr</div>`;
+  } else {
+    list.innerHTML = deals.map((d,i)=>{
+      const store = getStore(d.storeId);
+      const cur = getCur(d.storeId);
+      return `<div class="deal-card" style="animation-delay:${i*0.03}s">
+        <div class="deal-left">
+          <div class="deal-store">
+            <span class="deal-store-dot" style="background:${store?.color||'#555'}"></span>
+            <span class="deal-store-name">${d.storeName}</span>
+          </div>
+          <div class="deal-name">${d.name}</div>
+          <div class="deal-cat">${d.category}</div>
+          <div class="deal-prices">
+            <span class="deal-old">${cur}${d.priceOld.toFixed(2)}</span>
+            <span class="deal-new">${cur}${d.priceNew.toFixed(2)}</span>
+          </div>
+          <div class="deal-valid">platí do ${d.validUntil}</div>
+          ${store?`<a class="deal-link" href="${store.url}">otevřít obchod →</a>`:''}
+        </div>
+        <div class="deal-right">
+          <div class="deal-badge ${getBadge(d.discount)}">-${d.discount}%</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  const avg = deals.length ? Math.round(deals.reduce((a,d)=>a+d.discount,0)/deals.length) : 0;
+  const max = deals.length ? Math.max(...deals.map(d=>d.discount)) : 0;
+  const stores = new Set(deals.map(d=>d.storeId)).size;
+  document.getElementById('sTotal').textContent = deals.length;
+  document.getElementById('sAvg').textContent = avg+'%';
+  document.getElementById('sMax').textContent = max+'%';
+  document.getElementById('sStores').textContent = stores;
+}
+
+async function fetchDeals() {
+  const fab = document.getElementById('fab');
+  const pg = document.getElementById('progress');
+  const pgBar = document.getElementById('progressBar');
+  const err = document.getElementById('errorToast');
+
+  fab.disabled=true; fab.innerHTML='<span class="fab-icon">⏳</span> Načítám...';
+  pg.classList.add('active'); err.style.display='none';
+
+  let pct=0;
+  const ticker = setInterval(()=>{ pct=Math.min(pct+Math.random()*12,88); pgBar.style.width=pct+'%'; },350);
+
+  const storesList = allStoreList().map(s=>`${s.name}`).join(', ');
+  const today = new Date().toLocaleDateString('cs-CZ');
+
+  const prompt = `Vygeneruj realistické dnešní akční nabídky na sladkosti (čokolády, bonbóny, gummy, cookies, oplatky, tyčinky, dražé atd.) ze supermarketů: ${storesList}.
+Datum: ${today}. Pouze slevy ${minDisc}%+. Vygeneruj 25 produktů.
+Ceny v EUR pro německé, PLN pro polské. Produkty: Milka, Haribo, Ferrero, Ritter Sport, Kinder, Lindt, Oreo, Nimm2, Mentos, Lion, Bounty, Snickers, M&M atd.
+Odpověz POUZE JSON pole (bez markdown):
+[{"storeId":"lidl_de","storeName":"Lidl DE","name":"Milka Oreo 300g","category":"Čokoláda","priceOld":2.99,"priceNew":1.49,"discount":50,"validUntil":"27.04.2025"}]
+StoreIds MUSÍ být z: ${allStoreList().map(s=>s.id).join(',')}`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:4000,
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+    clearInterval(ticker); pgBar.style.width='100%';
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    const data = await res.json();
+    const text = data.content.filter(c=>c.type==='text').map(c=>c.text).join('');
+    let clean = text.replace(/```json|```/g,'').trim();
+    const s=clean.indexOf('['), e=clean.lastIndexOf(']');
+    if(s===-1) throw new Error('Špatná odpověď');
+    clean = clean.slice(s,e+1);
+    allDeals = JSON.parse(clean).filter(d=>d.discount>=minDisc);
+    document.getElementById('lastUpdate').textContent = new Date().toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'});
+    render();
+  } catch(e) {
+    clearInterval(ticker);
+    err.textContent = '⚠ Chyba: '+e.message;
+    err.style.display='block';
+    setTimeout(()=>err.style.display='none',4000);
+  } finally {
+    setTimeout(()=>{ pg.classList.remove('active'); pgBar.style.width='0%'; },600);
+    fab.disabled=false; fab.innerHTML='<span class="fab-icon">✦</span> Načíst znovu';
+  }
+}
+
+renderChips();
+</script>
+</body>
+</html>
